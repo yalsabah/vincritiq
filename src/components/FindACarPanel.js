@@ -67,6 +67,7 @@ import {
   parseQuery,
   refineListings,
 } from "../utils/listings";
+import { cartoTileUrl } from "../utils/basemap";
 import FindAgentModal from "./FindAgentModal";
 import { TABS } from "./ModeTabs";
 
@@ -107,13 +108,13 @@ const LOAD_MORE_MAX_PAGES = 4;
 // pan.
 const MAP_THEME = {
 	dark: {
-		url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+		url: cartoTileUrl("dark_all"),
 		background: "#0f172a",
 		pinRing: "#ffffff",
 		pinShadow: "rgba(0,0,0,0.4)",
 	},
 	light: {
-		url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+		url: cartoTileUrl("light_all"),
 		background: "#e8e6e1",
 		pinRing: "#1a1a18",
 		pinShadow: "rgba(0,0,0,0.25)",

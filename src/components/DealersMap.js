@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Store, MapPin, Loader2 } from 'lucide-react';
 import { DEALER_CATALOG, dealerPinsNearUser } from '../utils/dealerCatalog';
+import { cartoTileUrl } from '../utils/basemap';
 
 // Leaflet ships with broken default-marker URLs in webpack builds (the
 // asset paths get rewritten and 404). Override globally so default markers
@@ -207,7 +208,7 @@ export default function DealersMap({ height = 360 }) {
             No API key required. */}
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          url={cartoTileUrl('dark_all')}
           subdomains="abcd"
           maxZoom={19}
         />
