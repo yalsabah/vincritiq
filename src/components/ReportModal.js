@@ -4,6 +4,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import VehicleCanvas from './VehicleCanvas';
+import { isWebGLAvailable } from '../utils/webgl';
 import { fetchVinAuditImages } from '../utils/vinAuditImages';
 import ModelFeedbackButton from './ModelFeedbackButton';
 
@@ -950,7 +951,15 @@ function LeftPanel({ vehicleColor, glbUrl, modelStatus, vehicle, wheelColor, act
         <CarImagesPanel userImages={userImages} vehicle={vehicle} />
       </div>
     <div style={{ position: 'absolute', inset: 0, display: activeTab === 'images' ? 'none' : 'block' }}>
-      {showGLB ? (
+      {showGLB && !isWebGLAvailable() ? (
+        // No WebGL: <Canvas> would throw on mount. VehicleCanvas renders a
+        // static placeholder in that case.
+        <VehicleCanvas
+          vehicleColor={vehicleColor}
+          wheelColor={wheelColor || 'gunmetal'}
+          bodyStyle={bodyStyle}
+        />
+      ) : showGLB ? (
         // Tier 1 — AI-generated GLB from Tripo3D, persisted in R2 by trim.
         // Position is computed dynamically inside GLBScene per-model; only
         // the FOV survives across renders (the fit math depends on it).
