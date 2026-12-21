@@ -19,8 +19,9 @@
  *   Exhaust     → roughness 0.28, metalness 0.92
  */
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import * as THREE from 'three';
+import { isWebGLAvailable } from '../utils/webgl';
 
 // ─── Coordinate convention ────────────────────────────────────────────────────
 //  X  = car's length axis  (+X = front  /  –X = rear)
@@ -422,15 +423,27 @@ export default function VehicleCanvas({ vehicleColor, wheelColor, bodyStyle }) {
   const lastMouse  = useRef({ x: 0, y: 0 });
   // Start at 3/4 front-left view (negative Y shows front quarter panel toward camera)
   const rotation   = useRef({ y: -0.5, x: 0.06 });
+  const [webglFailed, setWebglFailed] = useState(() => !isWebGLAvailable());
 
   useEffect(() => {
     const el = mountRef.current;
-    if (!el) return;
+    if (!el || webglFailed) return;
     const W = el.clientWidth  || 420;
     const H = el.clientHeight || 320;
 
     // ── Renderer ──────────────────────────────────────────────────────────────
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // WebGLRenderer throws when the browser can't create a context; an
+    // error thrown in an effect would take down the whole app, so fall back
+    // to a static placeholder instead.
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn('[3d] WebGL unavailable, showing static placeholder', err?.message || err);
+      setWebglFailed(true);
+      return;
+    }
     renderer.setSize(W, H);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace    = THREE.SRGBColorSpace;
@@ -501,7 +514,29 @@ export default function VehicleCanvas({ vehicleColor, wheelColor, bodyStyle }) {
       if (el.contains(renderer.domElement)) el.removeChild(renderer.domElement);
     };
   // Re-build the scene when any of the vehicle spec props change
-  }, [vehicleColor, wheelColor, bodyStyle]);
+  }, [vehicleColor, wheelColor, bodyStyle, webglFailed]);
 
+  if (webglFailed) return <WebGLUnavailable />;
   return <div ref={mountRef} style={{ width: '100%', height: '100%' }} />;
+}
+
+export function WebGLUnavailable() {
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 24,
+        textAlign: 'center',
+        fontSize: 13,
+        color: 'var(--color-muted)',
+      }}
+    >
+      3D preview isn't available in this browser. Turn on hardware acceleration
+      (graphics acceleration) in your browser settings to see the 3D model.
+    </div>
+  );
 }
